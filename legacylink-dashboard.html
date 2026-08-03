@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 자산 탐색 대시보드 | 리거시링크</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap');
+
+  :root {
+    --navy: #0B0F1A;
+    --navy-mid: #131929;
+    --navy-card: #1A2035;
+    --navy-border: #242B40;
+    --blue: #4A6CF7;
+    --blue-light: #6B8AF9;
+    --blue-glow: rgba(74,108,247,0.15);
+    --green: #00D9A6;
+    --green-glow: rgba(0,217,166,0.12);
+    --white: #F0F4FF;
+    --muted: #7A85A3;
+    --danger: #FF5C7A;
+    --purple: #A855F7;
+    --card-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    --font: 'Noto Sans KR', sans-serif;
+  }
+  [data-theme="light"] {
+    --navy: #F6F7FB;
+    --navy-mid: #FFFFFF;
+    --navy-card: #FFFFFF;
+    --navy-border: #E2E6F0;
+    --blue: #3D5CE0;
+    --blue-light: #2F49C6;
+    --blue-glow: rgba(61,92,224,0.10);
+    --green: #00875F;
+    --green-glow: rgba(0,135,95,0.10);
+    --white: #12172B;
+    --muted: #626C87;
+    --danger: #D6395A;
+    --purple: #7E3FF2;
+    --card-shadow: 0 12px 30px rgba(20,30,60,0.08), 0 0 0 1px rgba(20,30,60,0.04);
+  }
+
+  * , *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font); background: var(--navy); color: var(--white);
+    line-height: 1.6; transition: background .3s ease, color .3s ease;
+  }
+  a { color: inherit; }
+
+  /* ─── APP SHELL ─── */
+  .app-shell { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 260px; flex-shrink: 0; background: var(--navy-mid);
+    border-right: 1px solid var(--navy-border);
+    display: flex; flex-direction: column;
+    position: sticky; top: 0; height: 100vh; padding: 24px 18px;
+  }
+  .side-logo {
+    display: flex; align-items: center; gap: 10px; text-decoration: none;
+    font-weight: 700; font-size: 16px; color: var(--white);
+    padding: 6px 10px 24px;
+  }
+  .side-logo .mark {
+    width: 30px; height: 30px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--blue), var(--green));
+    display: flex; align-items: center; justify-content: center; font-size: 15px;
+  }
+  .side-nav { list-style: none; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .side-nav a {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 14px; border-radius: 10px;
+    text-decoration: none; color: var(--muted); font-size: 14px; font-weight: 500;
+    transition: background .15s, color .15s;
+  }
+  .side-nav a:hover { background: var(--navy-card); color: var(--white); }
+  .side-nav a.active { background: var(--blue-glow); color: var(--blue-light); font-weight: 700; }
+  .side-nav .icon { font-size: 16px; width: 20px; text-align: center; }
+  .side-bottom {
+    border-top: 1px solid var(--navy-border); padding-top: 16px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .side-user { display: flex; align-items: center; gap: 10px; padding: 8px 10px; }
+  .side-user .avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--blue), var(--green));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: #fff; flex-shrink: 0;
+  }
+  .side-user .name { font-size: 13.5px; font-weight: 600; }
+  .side-user .email { font-size: 11.5px; color: var(--muted); }
+  .theme-row { display: flex; align-items: center; justify-content: space-between; padding: 0 10px; font-size: 13px; color: var(--muted); }
+  .theme-toggle {
+    width: 44px; height: 24px; border-radius: 20px;
+    background: var(--navy-border); position: relative; cursor: pointer;
+    border: 1px solid var(--navy-border); flex-shrink: 0;
+  }
+  .theme-toggle::after {
+    content: '☾'; font-size: 10px; display: flex; align-items: center; justify-content: center;
+    width: 18px; height: 18px; border-radius: 50%; background: var(--blue); color: #fff;
+    position: absolute; top: 2px; left: 2px; transition: all .25s ease;
+  }
+  [data-theme="light"] .theme-toggle::after { content: '☀'; left: 22px; background: var(--blue-light); }
+
+  /* ─── MAIN ─── */
+  .main { flex: 1; min-width: 0; }
+  .topbar {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 36px; background: var(--navy); border-bottom: 1px solid var(--navy-border);
+    backdrop-filter: blur(10px);
+  }
+  .breadcrumb { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .breadcrumb a { color: var(--muted); text-decoration: none; }
+  .breadcrumb a:hover { color: var(--white); }
+  .breadcrumb .current { color: var(--white); font-weight: 600; }
+  .topbar-right { display: flex; align-items: center; gap: 14px; }
+  .scan-status { font-size: 12.5px; color: var(--green); display: flex; align-items: center; gap: 6px; }
+  .scan-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:.5;transform:scale(1.3);} }
+
+  .content { padding: 36px; max-width: 1180px; }
+
+  .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 28px; flex-wrap: wrap; }
+  .page-head h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 8px; }
+  .page-head p { font-size: 14px; color: var(--muted); max-width: 560px; }
+  .btn-primary {
+    padding: 11px 22px; border-radius: 10px; background: linear-gradient(135deg, var(--blue), #6B4CF7);
+    color: #fff; font-size: 13.5px; font-weight: 600; text-decoration: none; border: none; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+    transition: transform .15s;
+  }
+  .btn-primary:hover { transform: translateY(-1px); }
+  .btn-primary:disabled { opacity: .6; cursor: default; transform: none; }
+  .btn-ghost {
+    padding: 10px 20px; border-radius: 10px; border: 1px solid var(--navy-border);
+    color: var(--white); font-size: 13.5px; font-weight: 500; text-decoration: none;
+    background: transparent; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-ghost:hover { border-color: var(--blue); }
+  .btn-ghost:disabled { opacity: .6; cursor: default; }
+
+  .stat-strip { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 32px; }
+  .stat-box2 {
+    background: var(--navy-card); border: 1px solid var(--navy-border); border-radius: 14px; padding: 18px 20px;
+    box-shadow: var(--card-shadow);
+  }
+  .stat-box2 .num { font-size: 22px; font-weight: 800; }
+  .stat-box2 .lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .stat-box2.green .num { color: var(--green); }
+  .stat-box2.blue .num { color: var(--blue-light); }
+  .stat-box2.purple .num { color: var(--purple); }
+
+  .panel {
+    background: var(--navy-card); border: 1px solid var(--navy-border); border-radius: 16px;
+    padding: 26px; box-shadow: var(--card-shadow); margin-bottom: 28px;
+  }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+  .panel-title { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .panel-empty { font-size: 13px; color: var(--muted); padding: 20px 4px; text-align: center; }
+
+  .split { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; align-items: start; }
+
+  .found-row {
+    display: grid; grid-template-columns: 36px 1fr 90px 120px; align-items: center; gap: 14px;
+    padding: 14px 16px; border-radius: 12px; background: var(--navy-mid); border: 1px solid var(--navy-border);
+    font-size: 13.5px; margin-bottom: 10px;
+  }
+  .found-row:last-child { margin-bottom: 0; }
+  .found-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .found-name { font-weight: 700; }
+  .found-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .conf-wrap { display: flex; flex-direction: column; gap: 4px; align-items: center; }
+  .conf-bar { width: 64px; height: 5px; background: var(--navy-border); border-radius: 3px; overflow: hidden; }
+  .conf-fill { height: 100%; background: linear-gradient(90deg, var(--blue), var(--green)); }
+  .conf-label { font-size: 10.5px; color: var(--muted); }
+  .review-btn {
+    font-size: 12px; font-weight: 600; padding: 7px 14px; border-radius: 100px;
+    background: var(--blue-glow); color: var(--blue-light); border: 1px solid rgba(74,108,247,0.3);
+    cursor: pointer; text-align: center; transition: all .15s;
+  }
+  .review-btn.done { background: var(--green-glow); color: var(--green); border-color: rgba(0,217,166,0.3); }
+  .review-btn:hover { transform: translateY(-1px); }
+
+  .cat-bars { display: flex; flex-direction: column; gap: 16px; }
+  .cat-row { display: grid; grid-template-columns: 90px 1fr 40px; align-items: center; gap: 12px; font-size: 13px; }
+  .cat-row .cat-label { color: var(--muted); }
+  .cat-track { height: 10px; border-radius: 6px; background: var(--navy-mid); border: 1px solid var(--navy-border); overflow: hidden; }
+  .cat-fill { height: 100%; border-radius: 6px; transition: width .4s ease; }
+  .cat-row .cat-pct { text-align: right; font-weight: 700; font-size: 12.5px; }
+
+  .activity-list { display: flex; flex-direction: column; gap: 0; }
+  .activity-item { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--navy-border); font-size: 13px; }
+  .activity-item:last-child { border-bottom: none; }
+  .activity-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--blue-light); margin-top: 5px; flex-shrink: 0; }
+  .activity-item.ok .activity-dot { background: var(--green); }
+  .activity-text { color: var(--white); }
+  .activity-time { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .source-row { display:flex; justify-content:space-between; align-items:center; padding: 4px 0; }
+  .source-row .status-link { cursor: pointer; font-weight: 600; border: none; background: none; font-family: inherit; font-size: 13px; padding: 0; }
+  .source-connected { color: var(--green); }
+  .source-off { color: var(--muted); }
+
+  .toast {
+    position: fixed; bottom: 28px; right: 28px; z-index: 999;
+    background: var(--navy-card); border: 1px solid var(--navy-border); color: var(--white);
+    padding: 14px 20px; border-radius: 12px; box-shadow: var(--card-shadow);
+    font-size: 13.5px; font-weight: 600; opacity: 0; transform: translateY(12px);
+    transition: opacity .25s ease, transform .25s ease; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 980px) {
+    .sidebar { display: none; }
+    .split { grid-template-columns: 1fr; }
+    .stat-strip { grid-template-columns: 1fr 1fr; }
+    .found-row { grid-template-columns: 1fr; text-align: left; }
+    .content { padding: 24px 18px; }
+    .topbar { padding: 16px 18px; }
+  }
+</style>
+</head>
+<body data-theme="dark">
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <a href="legacylink.html" class="side-logo"><div class="mark">🔗</div>리거시링크</a>
+    <ul class="side-nav">
+      <li><a href="legacylink.html"><span class="icon">🏠</span>홈</a></li>
+      <li><a href="legacylink-dashboard.html" class="active"><span class="icon">🤖</span>AI 자산 탐색</a></li>
+      <li><a href="legacylink-will.html"><span class="icon">📜</span>디지털 유언장</a></li>
+      <li><a href="#" onclick="return false;" style="opacity:.5; cursor:default;"><span class="icon">🛡️</span>보안 설정</a></li>
+      <li><a href="#" onclick="return false;" style="opacity:.5; cursor:default;"><span class="icon">⚙️</span>계정 설정</a></li>
+    </ul>
+    <div class="side-bottom">
+      <div class="theme-row">
+        모드 전환
+        <div class="theme-toggle" id="themeToggle"></div>
+      </div>
+      <div class="side-user">
+        <div class="avatar">이</div>
+        <div>
+          <div class="name">이민서 님</div>
+          <div class="email">lms000610@gmail.com</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="breadcrumb"><a href="legacylink.html">홈</a> / <span class="current">AI 자산 탐색 대시보드</span></div>
+      <div class="topbar-right">
+        <div class="scan-status"><div class="scan-dot"></div><span id="scanStatusText">마지막 스캔: 방금 전</span></div>
+        <button class="btn-ghost" id="rescanBtn">🔄 다시 스캔하기</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="page-head">
+        <div>
+          <h1>AI 자산 탐색 대시보드</h1>
+          <p>이메일·클라우드·거래소 연동 데이터를 분석해 상속이 필요한 자산을 자동으로 식별하고 제안합니다.</p>
+        </div>
+        <a href="legacylink-will.html" class="btn-primary">유언장에서 상속인 지정하기 →</a>
+      </div>
+
+      <div class="stat-strip">
+        <div class="stat-box2 blue"><div class="num" id="statTotal">-</div><div class="lbl">보호 중인 전체 자산</div></div>
+        <div class="stat-box2 green"><div class="num" id="statNew">-</div><div class="lbl">신규 발견 자산</div></div>
+        <div class="stat-box2 purple"><div class="num" id="statConfidence">-</div><div class="lbl">평균 탐지 신뢰도</div></div>
+        <div class="stat-box2"><div class="num" id="statLastScan">-</div><div class="lbl">마지막 스캔 시각</div></div>
+      </div>
+
+      <div class="split">
+        <div>
+          <div class="panel">
+            <div class="panel-head"><div class="panel-title">🔎 AI가 새로 발견한 자산</div></div>
+            <div id="discoveredList"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><div class="panel-title">📊 카테고리별 자산 분포</div></div>
+            <div class="cat-bars" id="catBars"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="panel">
+            <div class="panel-head"><div class="panel-title">🕘 최근 활동</div></div>
+            <div class="activity-list" id="activityList"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><div class="panel-title">🔗 연동된 데이터 소스</div></div>
+            <div style="display:flex; flex-direction:column; gap:10px; font-size:13px;" id="sourcesList"></div>
+            <button class="btn-ghost" style="width:100%; justify-content:center; margin-top:14px;" id="connectSourceBtn">+ 데이터 소스 연결</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/store.js"></script>
+<script>
+  const body = document.body;
+  const themeToggle = document.getElementById('themeToggle');
+  const saved = localStorage.getItem('legacylink-theme');
+  if (saved) body.setAttribute('data-theme', saved);
+  themeToggle.addEventListener('click', () => {
+    const next = body.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    body.setAttribute('data-theme', next);
+    localStorage.setItem('legacylink-theme', next);
+  });
+
+  const { loadStore, saveStore, addActivity, uid, timeAgo } = LegacyStore;
+  const store = loadStore();
+
+  const SOURCE_LABELS = { gmail: 'Gmail', drive: 'Google Drive', upbit: '업비트 거래소', icloud: 'iCloud' };
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+
+  function renderTopbar() {
+    document.getElementById('scanStatusText').textContent = `마지막 스캔: ${timeAgo(store.lastScan)}`;
+    document.getElementById('statLastScan').textContent = timeAgo(store.lastScan);
+  }
+
+  function renderStats() {
+    document.getElementById('statTotal').textContent = store.assets.length;
+    document.getElementById('statNew').textContent = store.discovered.length;
+    const avg = store.discovered.length
+      ? Math.round(store.discovered.reduce((s, d) => s + d.confidence, 0) / store.discovered.length)
+      : (store.assets.length ? 95 : 0);
+    document.getElementById('statConfidence').textContent = `${avg}%`;
+  }
+
+  function renderDiscovered() {
+    const wrap = document.getElementById('discoveredList');
+    if (!store.discovered.length) {
+      wrap.innerHTML = '<div class="panel-empty">현재 새로 발견된 자산이 없습니다. "다시 스캔하기"를 눌러 최신 데이터를 확인하세요.</div>';
+      return;
+    }
+    wrap.innerHTML = store.discovered.map(d => `
+      <div class="found-row">
+        <div class="found-icon" style="background:${d.iconBg}">${d.icon}</div>
+        <div><div class="found-name">${d.name}</div><div class="found-meta">${d.meta}</div></div>
+        <div class="conf-wrap"><div class="conf-bar"><div class="conf-fill" style="width:${d.confidence}%"></div></div><div class="conf-label">신뢰도 ${d.confidence}%</div></div>
+        <div class="review-btn ${d.reviewed ? 'done' : ''}" onclick="reviewToggle('${d.id}', this)">${d.reviewed ? '✓ 등록 완료' : '등록 검토'}</div>
+      </div>
+    `).join('');
+  }
+
+  function renderCategories() {
+    const buckets = { '가상자산': 0, '계정': 0, '문서/사진': 0 };
+    let other = 0;
+    store.assets.forEach(a => {
+      if (Object.prototype.hasOwnProperty.call(buckets, a.category)) buckets[a.category]++;
+      else other++;
+    });
+    const total = store.assets.length || 1;
+    const pctCrypto = Math.round((buckets['가상자산'] / total) * 100);
+    const pctAccount = Math.round((buckets['계정'] / total) * 100);
+    const pctDocs = Math.round((buckets['문서/사진'] / total) * 100);
+    const pctOther = Math.max(0, 100 - pctCrypto - pctAccount - pctDocs);
+
+    const rows = [
+      { label: '가상자산', pct: pctCrypto, grad: 'linear-gradient(90deg,var(--blue),var(--blue-light))' },
+      { label: '주요 계정', pct: pctAccount, grad: 'linear-gradient(90deg,var(--green),var(--green-glow))' },
+      { label: '문서/사진', pct: pctDocs, grad: 'linear-gradient(90deg,var(--purple),#c084fc)' },
+      { label: '기타', pct: pctOther, grad: 'var(--muted)' }
+    ];
+    document.getElementById('catBars').innerHTML = rows.map(r => `
+      <div class="cat-row">
+        <span class="cat-label">${r.label}</span>
+        <div class="cat-track"><div class="cat-fill" style="width:${r.pct}%; background:${r.grad};"></div></div>
+        <span class="cat-pct">${r.pct}%</span>
+      </div>
+    `).join('');
+  }
+
+  function renderActivity() {
+    document.getElementById('activityList').innerHTML = store.activity.map(a => `
+      <div class="activity-item ${a.ok ? 'ok' : ''}">
+        <div class="activity-dot"></div>
+        <div><div class="activity-text">${a.text}</div><div class="activity-time">${timeAgo(a.time)}</div></div>
+      </div>
+    `).join('');
+  }
+
+  function renderSources() {
+    document.getElementById('sourcesList').innerHTML = Object.keys(SOURCE_LABELS).map(key => {
+      const connected = store.sources[key];
+      return `
+        <div class="source-row">
+          <span>${SOURCE_LABELS[key]}</span>
+          <button class="status-link ${connected ? 'source-connected' : 'source-off'}" onclick="toggleSource('${key}')">${connected ? '연동됨' : '미연동'}</button>
+        </div>
+      `;
+    }).join('');
+    const allConnected = Object.values(store.sources).every(Boolean);
+    const btn = document.getElementById('connectSourceBtn');
+    btn.disabled = allConnected;
+    btn.textContent = allConnected ? '모든 소스가 연동되었습니다' : '+ 데이터 소스 연결';
+  }
+
+  function renderAll() {
+    renderTopbar();
+    renderStats();
+    renderDiscovered();
+    renderCategories();
+    renderActivity();
+    renderSources();
+  }
+
+  function reviewToggle(id, el) {
+    const d = store.discovered.find(x => x.id === id);
+    if (!d) return;
+    if (!d.reviewed) {
+      d.reviewed = true;
+      const exists = store.assets.some(a => a.name === d.name && a.fromScan);
+      if (!exists) {
+        store.assets.push({ id: uid('a'), icon: d.icon, iconBg: d.iconBg, name: d.name, meta: d.meta, category: '기타', heir: '미지정', status: 'transfer', fromScan: true });
+      }
+      addActivity(store, `${d.name} 자산으로 등록 완료`, true);
+      showToast(`${d.name} 자산이 등록되었습니다.`);
+    } else {
+      d.reviewed = false;
+      const idx = store.assets.findIndex(a => a.name === d.name && a.fromScan);
+      if (idx > -1) store.assets.splice(idx, 1);
+      addActivity(store, `${d.name} 자산 등록이 취소됨`, false);
+      showToast('등록이 취소되었습니다.');
+    }
+    saveStore(store);
+    renderStats();
+    renderDiscovered();
+    renderCategories();
+    renderActivity();
+  }
+
+  function toggleSource(key) {
+    store.sources[key] = !store.sources[key];
+    addActivity(store, `${SOURCE_LABELS[key]} ${store.sources[key] ? '연동' : '연동 해제'}됨`, store.sources[key]);
+    saveStore(store);
+    renderSources();
+    renderActivity();
+    showToast(`${SOURCE_LABELS[key]} ${store.sources[key] ? '연동이 완료되었습니다.' : '연동이 해제되었습니다.'}`);
+  }
+
+  document.getElementById('connectSourceBtn').addEventListener('click', () => {
+    const next = Object.keys(SOURCE_LABELS).find(k => !store.sources[k]);
+    if (!next) return;
+    toggleSource(next);
+  });
+
+  const NEW_FIND_POOL = [
+    { icon: '💳', iconBg: 'var(--blue-glow)', name: '해외 간편결제 계정', meta: '결제 알림 이메일 패턴 기반 식별', confidence: 81 },
+    { icon: '🎮', iconBg: 'var(--green-glow)', name: '게임 아이템 마켓 계정', meta: '거래 알림 이메일 분석', confidence: 74 },
+    { icon: '📦', iconBg: 'rgba(168,85,247,0.15)', name: '개인 문서 백업 (NAS)', meta: '접속 로그 패턴 기반 추정', confidence: 69 }
+  ];
+
+  document.getElementById('rescanBtn').addEventListener('click', () => {
+    const btn = document.getElementById('rescanBtn');
+    btn.disabled = true;
+    btn.textContent = '🔄 스캔 중...';
+    setTimeout(() => {
+      store.lastScan = Date.now();
+      const known = new Set(store.discovered.map(d => d.name).concat(store.assets.map(a => a.name)));
+      const candidate = NEW_FIND_POOL.find(c => !known.has(c.name));
+      if (candidate) {
+        store.discovered.push(Object.assign({ id: uid('d') }, candidate));
+        addActivity(store, `신규 자산 발견: ${candidate.name}`, false);
+      }
+      addActivity(store, '전체 메일함 재스캔 완료', true);
+      saveStore(store);
+      renderAll();
+      btn.disabled = false;
+      btn.textContent = '🔄 다시 스캔하기';
+      showToast(candidate ? `새로운 자산 "${candidate.name}"을(를) 발견했습니다.` : '스캔이 완료되었습니다. 새로운 자산은 없습니다.');
+    }, 1200);
+  });
+
+  renderAll();
+</script>
+</body>
+</html>

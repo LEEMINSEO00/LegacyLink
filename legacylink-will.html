@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>디지털 유언장 설정 | 리거시링크</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap');
+
+  :root {
+    --navy: #0B0F1A;
+    --navy-mid: #131929;
+    --navy-card: #1A2035;
+    --navy-border: #242B40;
+    --blue: #4A6CF7;
+    --blue-light: #6B8AF9;
+    --blue-glow: rgba(74,108,247,0.15);
+    --green: #00D9A6;
+    --green-glow: rgba(0,217,166,0.12);
+    --white: #F0F4FF;
+    --muted: #7A85A3;
+    --danger: #FF5C7A;
+    --card-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    --font: 'Noto Sans KR', sans-serif;
+  }
+  [data-theme="light"] {
+    --navy: #F6F7FB;
+    --navy-mid: #FFFFFF;
+    --navy-card: #FFFFFF;
+    --navy-border: #E2E6F0;
+    --blue: #3D5CE0;
+    --blue-light: #2F49C6;
+    --blue-glow: rgba(61,92,224,0.10);
+    --green: #00875F;
+    --green-glow: rgba(0,135,95,0.10);
+    --white: #12172B;
+    --muted: #626C87;
+    --danger: #D6395A;
+    --card-shadow: 0 12px 30px rgba(20,30,60,0.08), 0 0 0 1px rgba(20,30,60,0.04);
+  }
+
+  * , *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font); background: var(--navy); color: var(--white);
+    line-height: 1.6; transition: background .3s ease, color .3s ease;
+  }
+  a { color: inherit; }
+
+  /* ─── APP SHELL ─── */
+  .app-shell { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 260px; flex-shrink: 0; background: var(--navy-mid);
+    border-right: 1px solid var(--navy-border);
+    display: flex; flex-direction: column;
+    position: sticky; top: 0; height: 100vh; padding: 24px 18px;
+  }
+  .side-logo {
+    display: flex; align-items: center; gap: 10px; text-decoration: none;
+    font-weight: 700; font-size: 16px; color: var(--white);
+    padding: 6px 10px 24px;
+  }
+  .side-logo .mark {
+    width: 30px; height: 30px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--blue), var(--green));
+    display: flex; align-items: center; justify-content: center; font-size: 15px;
+  }
+  .side-nav { list-style: none; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .side-nav a {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 14px; border-radius: 10px;
+    text-decoration: none; color: var(--muted); font-size: 14px; font-weight: 500;
+    transition: background .15s, color .15s;
+  }
+  .side-nav a:hover { background: var(--navy-card); color: var(--white); }
+  .side-nav a.active { background: var(--blue-glow); color: var(--blue-light); font-weight: 700; }
+  .side-nav .icon { font-size: 16px; width: 20px; text-align: center; }
+  .side-bottom {
+    border-top: 1px solid var(--navy-border); padding-top: 16px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .side-user { display: flex; align-items: center; gap: 10px; padding: 8px 10px; }
+  .side-user .avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--blue), var(--green));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: #fff; flex-shrink: 0;
+  }
+  .side-user .name { font-size: 13.5px; font-weight: 600; }
+  .side-user .email { font-size: 11.5px; color: var(--muted); }
+  .theme-row { display: flex; align-items: center; justify-content: space-between; padding: 0 10px; font-size: 13px; color: var(--muted); }
+  .theme-toggle {
+    width: 44px; height: 24px; border-radius: 20px;
+    background: var(--navy-border); position: relative; cursor: pointer;
+    border: 1px solid var(--navy-border); flex-shrink: 0;
+  }
+  .theme-toggle::after {
+    content: '☾'; font-size: 10px; display: flex; align-items: center; justify-content: center;
+    width: 18px; height: 18px; border-radius: 50%; background: var(--blue); color: #fff;
+    position: absolute; top: 2px; left: 2px; transition: all .25s ease;
+  }
+  [data-theme="light"] .theme-toggle::after { content: '☀'; left: 22px; background: var(--blue-light); }
+
+  /* ─── MAIN ─── */
+  .main { flex: 1; min-width: 0; }
+  .topbar {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 36px; background: var(--navy); border-bottom: 1px solid var(--navy-border);
+    backdrop-filter: blur(10px);
+  }
+  .breadcrumb { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .breadcrumb a { color: var(--muted); text-decoration: none; }
+  .breadcrumb a:hover { color: var(--white); }
+  .breadcrumb .current { color: var(--white); font-weight: 600; }
+  .topbar-right { display: flex; align-items: center; gap: 14px; }
+  .save-status { font-size: 12.5px; color: var(--green); display: flex; align-items: center; gap: 6px; }
+  .save-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+
+  .content { padding: 36px; max-width: 1180px; }
+
+  .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 28px; flex-wrap: wrap; }
+  .page-head h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 8px; }
+  .page-head p { font-size: 14px; color: var(--muted); max-width: 560px; }
+  .btn-primary {
+    padding: 11px 22px; border-radius: 10px; background: linear-gradient(135deg, var(--blue), #6B4CF7);
+    color: #fff; font-size: 13.5px; font-weight: 600; text-decoration: none; border: none; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+    transition: transform .15s;
+  }
+  .btn-primary:hover { transform: translateY(-1px); }
+  .btn-ghost {
+    padding: 10px 20px; border-radius: 10px; border: 1px solid var(--navy-border);
+    color: var(--white); font-size: 13.5px; font-weight: 500; text-decoration: none;
+    background: transparent; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-ghost:hover { border-color: var(--blue); }
+
+  .stat-strip { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 32px; }
+  .stat-box2 {
+    background: var(--navy-card); border: 1px solid var(--navy-border); border-radius: 14px; padding: 18px 20px;
+    box-shadow: var(--card-shadow);
+  }
+  .stat-box2 .num { font-size: 22px; font-weight: 800; }
+  .stat-box2 .lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .stat-box2.green .num { color: var(--green); }
+  .stat-box2.danger .num { color: var(--danger); }
+
+  .panel {
+    background: var(--navy-card); border: 1px solid var(--navy-border); border-radius: 16px;
+    padding: 26px; box-shadow: var(--card-shadow); margin-bottom: 28px;
+  }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+  .panel-title { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .filter-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .filter-tab {
+    font-size: 12.5px; font-weight: 600; padding: 7px 14px; border-radius: 100px;
+    border: 1px solid var(--navy-border); color: var(--muted); cursor: pointer; background: transparent;
+    transition: all .15s;
+  }
+  .filter-tab.active, .filter-tab:hover { border-color: var(--blue); color: var(--blue-light); background: var(--blue-glow); }
+
+  .asset-table { display: flex; flex-direction: column; gap: 10px; }
+  .asset-row2 {
+    display: grid; grid-template-columns: 36px 1fr 130px 150px 140px; align-items: center; gap: 14px;
+    padding: 14px 16px; border-radius: 12px; background: var(--navy-mid); border: 1px solid var(--navy-border);
+    font-size: 13.5px;
+  }
+  .asset-icon2 { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .asset-name2 { font-weight: 700; }
+  .asset-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .heir-chip { font-size: 12px; color: var(--muted); }
+  .status-tag {
+    font-size: 11.5px; padding: 6px 12px; border-radius: 100px; font-weight: 600; text-align: center;
+    cursor: pointer; user-select: none; transition: transform .15s, filter .15s;
+  }
+  .status-tag:hover { transform: translateY(-1px); filter: brightness(1.15); }
+  .status-transfer { background: var(--green-glow); color: var(--green); border: 1px solid rgba(0,217,166,0.3); }
+  .status-partial { background: var(--blue-glow); color: var(--blue-light); border: 1px solid rgba(74,108,247,0.3); }
+  .status-delete { background: rgba(255,92,122,0.1); color: var(--danger); border: 1px solid rgba(255,92,122,0.25); }
+  .panel-empty { font-size: 13px; color: var(--muted); padding: 20px 4px; text-align: center; }
+
+  .split { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; align-items: start; }
+
+  .heir-list { display: flex; flex-direction: column; gap: 10px; }
+  .heir-card {
+    display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+    background: var(--navy-mid); border: 1px solid var(--navy-border); border-radius: 12px;
+  }
+  .heir-avatar2 {
+    width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--blue), var(--green));
+    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; color: #fff;
+  }
+  .heir-info { flex: 1; min-width: 0; }
+  .heir-name { font-size: 14px; font-weight: 700; }
+  .heir-rel { font-size: 11.5px; color: var(--muted); }
+  .heir-count { font-size: 11.5px; color: var(--blue-light); font-weight: 600; white-space: nowrap; }
+
+  .switch-panel-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--navy-border); font-size: 13.5px; }
+  .switch-panel-row:last-child { border-bottom: none; }
+  .switch-panel-row .lbl { color: var(--muted); font-size: 12.5px; }
+  .fake-switch { width: 40px; height: 22px; border-radius: 14px; background: var(--green); position: relative; flex-shrink: 0; cursor: pointer; transition: background .15s; }
+  .fake-switch::after { content: ''; width: 16px; height: 16px; border-radius: 50%; background: #fff; position: absolute; top: 3px; right: 3px; transition: right .15s; }
+  .fake-switch.off { background: var(--navy-border); }
+  .fake-switch.off::after { right: 21px; }
+
+  .savebar {
+    position: sticky; bottom: 0; margin: 32px -36px -36px; padding: 18px 36px;
+    background: var(--navy-mid); border-top: 1px solid var(--navy-border);
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  }
+  .savebar-text { font-size: 12.5px; color: var(--muted); }
+
+  /* ─── MODAL ─── */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(6,9,18,0.6); backdrop-filter: blur(2px);
+    display: none; align-items: center; justify-content: center; z-index: 200; padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 420px; background: var(--navy-card); border: 1px solid var(--navy-border);
+    border-radius: 16px; padding: 28px; box-shadow: var(--card-shadow);
+  }
+  .modal-title { font-size: 17px; font-weight: 800; margin-bottom: 20px; }
+  .form-row { margin-bottom: 14px; display: flex; flex-direction: column; gap: 6px; }
+  .form-label { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+  .form-input, .form-select {
+    width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--navy-border);
+    background: var(--navy-mid); color: var(--white); font-size: 13.5px; font-family: inherit;
+  }
+  .form-input:focus, .form-select:focus { outline: none; border-color: var(--blue); }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+
+  .toast {
+    position: fixed; bottom: 28px; right: 28px; z-index: 999;
+    background: var(--navy-card); border: 1px solid var(--navy-border); color: var(--white);
+    padding: 14px 20px; border-radius: 12px; box-shadow: var(--card-shadow);
+    font-size: 13.5px; font-weight: 600; opacity: 0; transform: translateY(12px);
+    transition: opacity .25s ease, transform .25s ease; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 980px) {
+    .sidebar { display: none; }
+    .split { grid-template-columns: 1fr; }
+    .stat-strip { grid-template-columns: 1fr 1fr; }
+    .asset-row2 { grid-template-columns: 1fr; text-align: left; }
+    .content { padding: 24px 18px; }
+    .topbar { padding: 16px 18px; }
+  }
+</style>
+</head>
+<body data-theme="dark">
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <a href="legacylink.html" class="side-logo"><div class="mark">🔗</div>리거시링크</a>
+    <ul class="side-nav">
+      <li><a href="legacylink.html"><span class="icon">🏠</span>홈</a></li>
+      <li><a href="legacylink-dashboard.html"><span class="icon">🤖</span>AI 자산 탐색</a></li>
+      <li><a href="legacylink-will.html" class="active"><span class="icon">📜</span>디지털 유언장</a></li>
+      <li><a href="#" onclick="return false;" style="opacity:.5; cursor:default;"><span class="icon">🛡️</span>보안 설정</a></li>
+      <li><a href="#" onclick="return false;" style="opacity:.5; cursor:default;"><span class="icon">⚙️</span>계정 설정</a></li>
+    </ul>
+    <div class="side-bottom">
+      <div class="theme-row">
+        모드 전환
+        <div class="theme-toggle" id="themeToggle"></div>
+      </div>
+      <div class="side-user">
+        <div class="avatar">이</div>
+        <div>
+          <div class="name">이민서 님</div>
+          <div class="email">lms000610@gmail.com</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="breadcrumb"><a href="legacylink.html">홈</a> / <span class="current">디지털 유언장 설정</span></div>
+      <div class="topbar-right">
+        <div class="save-status"><div class="save-dot"></div><span id="saveStatusText">자동 저장됨 · 방금 전</span></div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="page-head">
+        <div>
+          <h1>디지털 유언장 설정</h1>
+          <p>보유 자산과 데이터별로 상속 방식을 지정하세요. 설정은 실시간으로 암호화되어 저장됩니다.</p>
+        </div>
+        <button class="btn-primary" id="addAssetBtn">+ 새 자산 등록</button>
+      </div>
+
+      <div class="stat-strip">
+        <div class="stat-box2"><div class="num" id="statAll">-</div><div class="lbl">등록된 자산</div></div>
+        <div class="stat-box2 green"><div class="num" id="statTransfer">-</div><div class="lbl">전달 설정</div></div>
+        <div class="stat-box2 danger"><div class="num" id="statDelete">-</div><div class="lbl">영구 삭제 설정</div></div>
+        <div class="stat-box2"><div class="num" id="statDeadmanDays">-</div><div class="lbl">데드맨 스위치 주기</div></div>
+      </div>
+
+      <div class="split">
+        <div>
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">📂 자산 목록</div>
+              <div class="filter-tabs" id="filterTabs">
+                <button class="filter-tab active" data-filter="전체">전체</button>
+                <button class="filter-tab" data-filter="가상자산">가상자산</button>
+                <button class="filter-tab" data-filter="계정">계정</button>
+                <button class="filter-tab" data-filter="문서/사진">문서/사진</button>
+              </div>
+            </div>
+            <div class="asset-table" id="assetTable"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><div class="panel-title">⏱️ 데드맨 스위치 설정</div></div>
+            <div class="switch-panel-row">
+              <div><div>생존 확인 주기</div><div class="lbl">90일마다 앱·이메일로 확인 알림 발송</div></div>
+              <div class="fake-switch" id="switchCheckin"></div>
+            </div>
+            <div class="switch-panel-row">
+              <div><div>공공 데이터 교차 검증</div><div class="lbl">사망신고 등 공식 기록과 자동 대조</div></div>
+              <div class="fake-switch" id="switchPublic"></div>
+            </div>
+            <div class="switch-panel-row">
+              <div><div>비상 연락처 에스컬레이션</div><div class="lbl">무응답 시 지정 연락처 2인에게 확인 요청</div></div>
+              <div class="fake-switch" id="switchEmergency"></div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="panel">
+            <div class="panel-head"><div class="panel-title">👪 상속인 관리</div></div>
+            <div class="heir-list" id="heirList"></div>
+            <button class="btn-ghost" style="width:100%; justify-content:center; margin-top:14px;" id="addHeirBtn">+ 상속인 추가</button>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><div class="panel-title">🔐 보안 요약</div></div>
+            <div style="font-size:13px; color:var(--muted); line-height:1.9;">
+              모든 자산은 영지식 증명(ZKP) 기반으로 저장되어 운영자를 포함한 누구도 원본 데이터를 열람할 수 없습니다.<br><br>
+              가상자산 프라이빗 키는 5개 조각으로 분할 보관되며, 상속 조건 충족 시 검증된 상속인 앞에서만 재조합됩니다.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="savebar">
+        <div class="savebar-text" id="savebarText"></div>
+        <button class="btn-primary" id="saveChangesBtn">변경사항 저장</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- 자산 등록 모달 -->
+<div class="modal-backdrop" id="assetModalBackdrop">
+  <div class="modal-box">
+    <div class="modal-title">새 자산 등록</div>
+    <form id="assetForm">
+      <div class="form-row">
+        <label class="form-label">자산 이름</label>
+        <input class="form-input" id="assetName" placeholder="예: 국민은행 예금 계좌" required>
+      </div>
+      <div class="form-row">
+        <label class="form-label">메모 (선택)</label>
+        <input class="form-input" id="assetMeta" placeholder="예: 자동이체 3건 연결">
+      </div>
+      <div class="form-row">
+        <label class="form-label">카테고리</label>
+        <select class="form-select" id="assetCategory">
+          <option value="가상자산">가상자산</option>
+          <option value="계정" selected>계정</option>
+          <option value="문서/사진">문서/사진</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label class="form-label">상속인</label>
+        <input class="form-input" id="assetHeir" placeholder="예: 배우자, 자녀 2인">
+      </div>
+      <div class="form-row">
+        <label class="form-label">상속 방식</label>
+        <select class="form-select" id="assetStatus">
+          <option value="transfer" selected>✓ 전달</option>
+          <option value="partial">◐ 부분 공개</option>
+          <option value="delete">✕ 영구 삭제</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" id="assetCancelBtn">취소</button>
+        <button type="submit" class="btn-primary">등록하기</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 상속인 추가 모달 -->
+<div class="modal-backdrop" id="heirModalBackdrop">
+  <div class="modal-box">
+    <div class="modal-title">상속인 추가</div>
+    <form id="heirForm">
+      <div class="form-row">
+        <label class="form-label">이름</label>
+        <input class="form-input" id="heirName" placeholder="예: 김민지" required>
+      </div>
+      <div class="form-row">
+        <label class="form-label">관계</label>
+        <input class="form-input" id="heirRelation" placeholder="예: 배우자, 자녀, 형제자매" required>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" id="heirCancelBtn">취소</button>
+        <button type="submit" class="btn-primary">추가하기</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/store.js"></script>
+<script>
+  const body = document.body;
+  const themeToggle = document.getElementById('themeToggle');
+  const saved = localStorage.getItem('legacylink-theme');
+  if (saved) body.setAttribute('data-theme', saved);
+  themeToggle.addEventListener('click', () => {
+    const next = body.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    body.setAttribute('data-theme', next);
+    localStorage.setItem('legacylink-theme', next);
+  });
+
+  const { loadStore, saveStore, addActivity, uid, timeAgo, formatDateTime } = LegacyStore;
+  const store = loadStore();
+  let currentFilter = '전체';
+
+  const STATUS_META = {
+    transfer: { cls: 'status-transfer', label: '✓ 전달' },
+    partial: { cls: 'status-partial', label: '◐ 부분 공개' },
+    delete: { cls: 'status-delete', label: '✕ 영구 삭제' }
+  };
+  const STATUS_ORDER = ['transfer', 'partial', 'delete'];
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+
+  function renderStats() {
+    document.getElementById('statAll').textContent = store.assets.length;
+    document.getElementById('statTransfer').textContent = store.assets.filter(a => a.status === 'transfer').length;
+    document.getElementById('statDelete').textContent = store.assets.filter(a => a.status === 'delete').length;
+    document.getElementById('statDeadmanDays').textContent = `${store.deadman.days}일`;
+  }
+
+  function renderAssets() {
+    const wrap = document.getElementById('assetTable');
+    const list = currentFilter === '전체' ? store.assets : store.assets.filter(a => a.category === currentFilter);
+    if (!list.length) {
+      wrap.innerHTML = '<div class="panel-empty">해당 카테고리에 등록된 자산이 없습니다.</div>';
+      return;
+    }
+    wrap.innerHTML = list.map(a => {
+      const s = STATUS_META[a.status] || STATUS_META.transfer;
+      return `
+      <div class="asset-row2">
+        <div class="asset-icon2" style="background:${a.iconBg || 'var(--blue-glow)'}">${a.icon || '📦'}</div>
+        <div><div class="asset-name2">${a.name}</div><div class="asset-meta">${a.meta || ''}${a.meta ? ' · ' : ''}${a.category}</div></div>
+        <div class="heir-chip">${a.heir || '-'}</div>
+        <div></div>
+        <span class="status-tag ${s.cls}" onclick="cycleStatus('${a.id}')">${s.label}</span>
+      </div>`;
+    }).join('');
+  }
+
+  function renderHeirs() {
+    document.getElementById('heirList').innerHTML = store.heirs.map(h => `
+      <div class="heir-card">
+        <div class="heir-avatar2">${h.name.charAt(0)}</div>
+        <div class="heir-info"><div class="heir-name">${h.name}</div><div class="heir-rel">${h.relation} · ${h.verified ? '본인 확인 완료' : '인증 대기중'}</div></div>
+        <div class="heir-count">${h.count}건 지정</div>
+      </div>
+    `).join('');
+  }
+
+  function renderDeadman() {
+    const map = { switchCheckin: 'checkin', switchPublic: 'publicData', switchEmergency: 'emergency' };
+    Object.keys(map).forEach(elId => {
+      const el = document.getElementById(elId);
+      el.classList.toggle('off', !store.deadman[map[elId]]);
+    });
+  }
+
+  function renderSaveBar() {
+    document.getElementById('saveStatusText').textContent = `자동 저장됨 · ${timeAgo(store.lastSave)}`;
+    document.getElementById('savebarText').textContent = `마지막 저장: ${formatDateTime(store.lastSave)} · 모든 변경사항은 암호화되어 즉시 반영됩니다.`;
+  }
+
+  function renderAll() {
+    renderStats();
+    renderAssets();
+    renderHeirs();
+    renderDeadman();
+    renderSaveBar();
+  }
+
+  function cycleStatus(id) {
+    const asset = store.assets.find(a => a.id === id);
+    if (!asset) return;
+    const idx = STATUS_ORDER.indexOf(asset.status);
+    asset.status = STATUS_ORDER[(idx + 1) % STATUS_ORDER.length];
+    saveStore(store);
+    renderStats();
+    renderAssets();
+  }
+
+  document.getElementById('filterTabs').addEventListener('click', (e) => {
+    const btn = e.target.closest('.filter-tab');
+    if (!btn) return;
+    document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.filter;
+    renderAssets();
+  });
+
+  ['switchCheckin', 'switchPublic', 'switchEmergency'].forEach((elId) => {
+    const map = { switchCheckin: 'checkin', switchPublic: 'publicData', switchEmergency: 'emergency' };
+    document.getElementById(elId).addEventListener('click', () => {
+      const key = map[elId];
+      store.deadman[key] = !store.deadman[key];
+      addActivity(store, `${elId === 'switchCheckin' ? '생존 확인 주기' : elId === 'switchPublic' ? '공공 데이터 교차 검증' : '비상 연락처 에스컬레이션'} ${store.deadman[key] ? '활성화' : '비활성화'}됨`, store.deadman[key]);
+      saveStore(store);
+      renderDeadman();
+      showToast(store.deadman[key] ? '설정이 활성화되었습니다.' : '설정이 비활성화되었습니다.');
+    });
+  });
+
+  // 자산 등록 모달
+  const assetModal = document.getElementById('assetModalBackdrop');
+  document.getElementById('addAssetBtn').addEventListener('click', () => { assetModal.classList.add('open'); });
+  document.getElementById('assetCancelBtn').addEventListener('click', () => { assetModal.classList.remove('open'); });
+  assetModal.addEventListener('click', (e) => { if (e.target === assetModal) assetModal.classList.remove('open'); });
+  document.getElementById('assetForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('assetName').value.trim();
+    if (!name) return;
+    const category = document.getElementById('assetCategory').value;
+    const iconByCategory = { '가상자산': '🪙', '계정': '🔑', '문서/사진': '🗂️' };
+    store.assets.push({
+      id: uid('a'),
+      icon: iconByCategory[category] || '📦',
+      iconBg: 'var(--blue-glow)',
+      name,
+      meta: document.getElementById('assetMeta').value.trim(),
+      category,
+      heir: document.getElementById('assetHeir').value.trim() || '-',
+      status: document.getElementById('assetStatus').value
+    });
+    addActivity(store, `${name} 자산이 새로 등록됨`, true);
+    saveStore(store);
+    renderAll();
+    e.target.reset();
+    assetModal.classList.remove('open');
+    showToast(`${name} 자산이 등록되었습니다.`);
+  });
+
+  // 상속인 추가 모달
+  const heirModal = document.getElementById('heirModalBackdrop');
+  document.getElementById('addHeirBtn').addEventListener('click', () => { heirModal.classList.add('open'); });
+  document.getElementById('heirCancelBtn').addEventListener('click', () => { heirModal.classList.remove('open'); });
+  heirModal.addEventListener('click', (e) => { if (e.target === heirModal) heirModal.classList.remove('open'); });
+  document.getElementById('heirForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('heirName').value.trim();
+    const relation = document.getElementById('heirRelation').value.trim();
+    if (!name || !relation) return;
+    store.heirs.push({ id: uid('h'), name, relation, verified: false, count: 0 });
+    addActivity(store, `${name}(${relation})님을 상속인으로 추가함`, true);
+    saveStore(store);
+    renderHeirs();
+    e.target.reset();
+    heirModal.classList.remove('open');
+    showToast(`${name}님이 상속인으로 추가되었습니다. 인증 요청이 발송됩니다.`);
+  });
+
+  document.getElementById('saveChangesBtn').addEventListener('click', () => {
+    store.lastSave = Date.now();
+    addActivity(store, '유언장 설정 변경사항 저장됨', true);
+    saveStore(store);
+    renderSaveBar();
+    showToast('변경사항이 저장되었습니다.');
+  });
+
+  renderAll();
+</script>
+</body>
+</html>
